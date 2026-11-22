@@ -8,9 +8,10 @@ export interface IPersona {
     telefono: string;
     Localidades_idLocalidades: number;
     idRol: number;
+    //agregamos el estado de la persona el cual indica si es un cliente activo o no 
+    activo: boolean;
 }
 
-export type CreatePersona = Omit<IPersona, "idPersona" | "idRol"> & {
-    contraseña: string;
-};
+export type CreatePersona = Omit<IPersona, "idPersona" | "idRol"> & 
+   { contraseña: string;} & {activo: boolean};
 export type UpdatePersona = Partial<CreatePersona>;

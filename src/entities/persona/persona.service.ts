@@ -124,8 +124,10 @@ private async crearPersonaConRol(
     return personaSinContraseña;
 }
 
+//Obtenemos todas las personas activas 
     async getAll(){
         return await prisma.personas.findMany({
+            where : {activo : true} , 
             omit: { contraseña: true }
         });
     }
@@ -212,7 +214,7 @@ private async crearPersonaConRol(
     });
 
     if (!persona) {
-        throw new Error("La persona no existe");
+        throw new AppError("La persona no existe");
     }
 
     const nombreRol = persona.rol.nombre.toUpperCase();
