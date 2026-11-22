@@ -16,7 +16,6 @@ class AuthService {
         if (Number.isNaN(fechaNacimiento.getTime())) { // valida que sea un numero valido
             throw new AppError("La fecha de nacimiento no es válida");
         }
-        const asignarActivo = true; // asigna el estado activo por defecto al crear la persona
         // llama al service create de persona con los datos
         return personaService.create({
             nombre: data.nombre,
@@ -26,8 +25,7 @@ class AuthService {
             mail: data.mail,
             telefono: data.telefono,
             Localidades_idLocalidades: data.Localidades_idLocalidades,
-            contraseña: data.contraseña,
-            activo : asignarActivo
+            contraseña: data.contraseña
         });
     }
 // logica del login y manejo de tokens

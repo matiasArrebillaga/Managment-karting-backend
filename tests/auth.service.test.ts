@@ -19,7 +19,9 @@ const personaMock = {
     contraseña: "hash-de-la-contraseña",
     rol: {
         nombre: "CLIENTE"
-    }
+    } , 
+    activo : true
+
 };
 
 beforeEach(() => {
@@ -111,6 +113,7 @@ describe("login", () => {
         expect(payload.idPersona).toBe(1);
         expect(payload.mail).toBe("juan@mail.com");
         expect(payload.rol).toBe("CLIENTE");
+
 
         // Comprueba que la contraseña no se devuelva.
         expect(resultado.persona).not.toHaveProperty("contraseña");

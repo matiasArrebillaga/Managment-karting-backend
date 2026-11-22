@@ -12,6 +12,8 @@ export interface IPersona {
     activo: boolean;
 }
 
-export type CreatePersona = Omit<IPersona, "idPersona" | "idRol"> & 
-   { contraseña: string;} & {activo: boolean};
+export type CreatePersona =
+    Omit<IPersona, "idPersona" | "idRol" | "activo">
+    //obliga a enviar el campo contraseña para crear una persona
+    & { contraseña: string };   
 export type UpdatePersona = Partial<CreatePersona>;
