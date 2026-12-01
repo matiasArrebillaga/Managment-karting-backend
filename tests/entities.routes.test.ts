@@ -92,8 +92,12 @@ beforeEach(() => {
         // que es la que valida y calcula el monto. rol solo tiene lectura
         if (service.create) looseMock(service.create).mockResolvedValue({});
         if (service.update) looseMock(service.update).mockResolvedValue({});
-        if (service.delete) looseMock(service.delete).mockResolvedValue({});
+        //comprobamos si el servicio tiene un método delete antes de configurarlo
+        if ("delete" in service) {
+        looseMock(service.delete).mockResolvedValue({});
+        }
     }
+    looseMock(personaService.borrarPersona).mockResolvedValue({});
     looseMock(reservaService.realizarReserva).mockResolvedValue({});
     looseMock(carreraService.crearCarrera).mockResolvedValue({});
     looseMock(participacionService.registrarParticipacion).mockResolvedValue({});
@@ -200,7 +204,6 @@ describe("roles de localidades, tiposKartings y licencias", () => {
         expect((licenciaService.create as unknown as jest.Mock)).not.toHaveBeenCalled();
     });
 });
-
 describe("CRUD de las entidades", () => {
     const entities = [
         ["/api/kartings", "/api/kartings/1", "EMPLEADO", "EMPLEADO", "ADMIN", kartingService, "create"],
@@ -211,37 +214,58 @@ describe("CRUD de las entidades", () => {
         ["/api/tiposKartings", "/api/tiposKartings/1", "EMPLEADO", "EMPLEADO", "ADMIN", tipoKartingService, "create"],
         ["/api/torneos", "/api/torneos/1", "EMPLEADO", "EMPLEADO", "ADMIN", torneoService, "create"],
         ["/api/licencias", "/api/licencias/1", "EMPLEADO", "EMPLEADO", "ADMIN", licenciaService, "create"],
-        // reservas queda fuera de esta tabla: su contrato ya no admite un body vacio
-        // ni pasa el body crudo al service. Tiene su propio describe mas abajo.
+        // Reservas queda fuera de esta tabla: su contrato ya no admite un body vacío
+        // ni pasa el body crudo al service. Tiene su propio describe más abajo.
     ] as const;
 
-    it.each(entities)("crea un recurso en %s", async (path, _idPath, role, _updateRole, _deleteRole, service, createMethod) => {
-        const response = await request(app)
-            .post(path)
-            .set("Authorization", `Bearer ${token(role)}`)
-            .send(bodies[path]);
+    it.each(entities)(
+        "crea un recurso en %s",
+        async (path, _idPath, role, _updateRole, _deleteRole, service, createMethod) => {
+            const response = await request(app)
+                .post(path)
+                .set("Authorization", `Bearer ${token(role)}`)
+                .send(bodies[path]);
 
-        expect(response.status).toBe(201);
-        expect((looseService(service)[createMethod] as unknown as jest.Mock)).toHaveBeenCalled();
-    });
+            expect(response.status).toBe(201);
+            expect(
+                (looseService(service)[createMethod] as unknown as jest.Mock)
+            ).toHaveBeenCalled();
+        }
+    );
 
-    it.each(entities)("actualiza y elimina un recurso en %s", async (_path, idPath, _role, updateRole, deleteRole, service, _createMethod) => {
-        const update = await request(app)
-            .patch(idPath)
-            .set("Authorization", `Bearer ${token(updateRole)}`)
-            .send({ actualizado: true });
+    it.each(entities)(
+        "actualiza y elimina un recurso en %s",
+        async (_path, idPath, _role, updateRole, deleteRole, service, _createMethod) => {
+            const update = await request(app)
+                .patch(idPath)
+                .set("Authorization", `Bearer ${token(updateRole)}`)
+                .send({ actualizado: true });
 
-        expect(update.status).toBe(200);
-        expect((service.update as unknown as jest.Mock)).toHaveBeenCalledWith(1, { actualizado: true });
+            expect(update.status).toBe(200);
+            expect((service.update as unknown as jest.Mock))
+                .toHaveBeenCalledWith(1, { actualizado: true });
 
-        const deletion = await request(app)
-            .delete(idPath)
-            .set("Authorization", `Bearer ${token(deleteRole)}`);
+            const deletion = await request(app)
+                .delete(idPath)
+                .set("Authorization", `Bearer ${token(deleteRole)}`);
 
-        expect(deletion.status).toBe(200);
-        expect((service.delete as unknown as jest.Mock)).toHaveBeenCalledWith(1);
-    });
+            expect(deletion.status).toBe(200);
+
+            if (service === personaService) {
+                expect(looseMock(personaService.borrarPersona))
+                    .toHaveBeenCalledWith(1);
+            } else {
+                expect("delete" in service).toBe(true);
+
+                if ("delete" in service) {
+                    expect(looseMock(service.delete))
+                        .toHaveBeenCalledWith(1);
+                }
+            }
+        }
+    );
 });
+
 
 describe("reservas", () => {
     const bodyValido = {
@@ -635,3 +659,4 @@ describe("rate limit del login", () => {
         expect((await login("10.0.0.3")).status).toBe(401);
     });
 });
+
